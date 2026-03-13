@@ -1,0 +1,19 @@
+// Golden reference for sz_quantize.sv
+// FRAC_BITS=24 WIDTH=32 K=10 RADIUS=512
+// SHIFT=14 CAPACITY=1024 PRECISION_RAW=16384
+// Samples: 8
+// Format: diff code_bullet is_quant quant_diff d_ori pred d_re status
+//   diff/quant_diff/d_ori/pred/d_re: 32-bit hex (unsigned representation)
+//   code_bullet: decimal
+//   is_quant: 0 or 1 (from quantizer, before overbound check)
+//   status: 0=OK, 1=OUTLIER (after overbound check)
+// Note: when status=1, code_bullet is forced to 0 (outlier marker)
+//
+00000000 512 1 00000000 00000000 00000000 00000000 0
+0019999A 563 1 00198000 0019999A 00000000 00198000 0
+0019B333 563 1 00198000 00333333 00198000 00330000 0
+0019CCCD 564 1 001A0000 004CCCCD 00330000 004D0000 0
+31B30000 0 0 31B30000 32000000 004D0000 32000000 1
+CE800000 0 0 CE800000 00800000 32000000 00800000 1
+0019999A 563 1 00198000 0099999A 00800000 00998000 0
+0019B333 563 1 00198000 00B33333 00998000 00B30000 0
