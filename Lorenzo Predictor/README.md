@@ -1,4 +1,5 @@
 ## Lorenzo Predictor Module Description
+**Author: Zohaib Saghir**
 
 The purpose of the Lorenzo Predictor is to compress the data before it is Quantized and Huffman encoded. To do this, we utilize the high special locality of specific datasets (typically scientific data) where data points can be very similar to its neighbours. The Predictor simply takes a data input (from a dataset) and the reconstructed feedback from the Quantizer (prediction) and uses this to calculate the difference. This difference is then used by the Quantizer (and checked for error-bound conditions) to see if the prediction was accurate. If the prediction was within that error-bound, we use the predicted value which is compressed and can reduce storage space, speed up transmission, etc. If the prediction was outside the error-bound condition, we instead use the original data value and send that feedback back to the Lorenzo module for the next prediction and difference calculation.
 
