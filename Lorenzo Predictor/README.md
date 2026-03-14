@@ -54,27 +54,35 @@ Since computation is very minimal in the Lorenzo Predictor, the testbench simula
 
 For example, for the following 32-bit data,
 
-[1] 32'h05F0DC50
-[2] 32'h04B2D64C
-[3] 32'h047FB876
+1. `32'h05F0DC50`
+2. `32'h04B2D64C`
+3. `32'h047FB876`
 
 the testbench outputs 3 different values to ensure correct functionality. First, the data going through the pipeline, and the resulting prediction and difference calculation. The first piece of data will always result in a prediction of 0 due to no feedback at this moment. Once the Quantizer receives the predicition and the difference between the original data and the prediction, it will send feedback back to the Lorenzo. For simplicity, this feedback is always the original data (simulating an outlier case).
 
-The Golden output should be:
+### Golden Output Comparison
 
-[1] Data: 32'h05F0DC50, Pred: 32'h00000000, Diff: 32'h05F0DC50;
-[2] Data: 32'h04B2D64C, Pred: 32'h05F0DC50, Diff: 32'hFEC1F9FC;
-[3] Data: 32'h047FB876, Pred: 32'h04B2D64C, Diff: 32'hFFCCE22A;
+| Sample | Input Data (Hex) | Prediction (Hex) | Difference (Hex) |
+| :--- | :--- | :--- | :--- |
+| **[1]** | `32'h05F0DC50` | `32'h00000000` | `32'h05F0DC50` |
+| **[2]** | `32'h04B2D64C` | `32'h05F0DC50` | `32'hFEC1F9FC` |
+| **[3]** | `32'h047FB876` | `32'h04B2D64C` | `32'hFFCCE22A` |
 
 Which matches with the result in the testbench.
 
+---
+
+### Pipeline Stall Analysis
+
 For the stall case, **i_recon_valid** is set to 0 and **first** is set to 0, forcing **o_ready** to be low as well. We then wait multiple cycles to ensure **o_ready** remains low, causing the pipeline to stall. The following outputs are pasted from Vivado's TCL Console which show correct functionality.
 
-TEST | Time=65000 | o_ready=0 | o_ready is low. Lorenzo working as expected
-TEST | Time=75000 | o_ready=0 | o_ready is low. Lorenzo working as expected
-TEST | Time=85000 | o_ready=0 | o_ready is low. Lorenzo working as expected
-TEST | Time=95000 | o_ready=0 | o_ready is low. Lorenzo working as expected
-
+```text
+TYPE |   TIMESTAMP   | SIGNAL    | STATUS / OBSERVATION
+-----|---------------|-----------|-------------------------------------------
+TEST | Time=65000    | o_ready=0 | o_ready is low. Lorenzo working as expected
+TEST | Time=75000    | o_ready=0 | o_ready is low. Lorenzo working as expected
+TEST | Time=85000    | o_ready=0 | o_ready is low. Lorenzo working as expected
+TEST | Time=95000    | o_ready=0 | o_ready is low. Lorenzo working as expected
 ---
 
 ## Resource Utilization and Timing Results (VTR)
