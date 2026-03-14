@@ -44,23 +44,23 @@ We only process the input (reconstructed feedback from Quantizer) if **i_valid =
 
 * **Reset Logic:** Register inputs/outputs with 0 during high reset.
 * **Stage 1:** If Quantizer is ready to accept an input and "**can_proceed**" is high, we register the data and either 0 or the reconstructed feedback based on the **first** logic. If not, we set **valid_r1** to 0 (insert a bubble). The reason we don't set it directly to **i_valid** is because if **i_ready** and **i_valid** are high, but **i_recon_valid** and **first** are low, we are not able to consume an input because there is no valid data to calculate the difference. Therefore, setting **valid_r1 <= i_valid**, would then mark the data at pipeline stage 1 as valid for the Quantizer to use which is incorrect.
-* **Stage 2 and 3:** Since we have already pipelined the "**can_proceed**" value, we don't need to use it here and can instead use **i_ready** and **valid_r1/valid_r2** signals for computing these pipeline stages. In Stage 2, we are simply moving data to another register. However in Stage 3, we compute **diff_f** and **pred_f** which are then assigned in combination to the **diff** and **pred** outputs. Note, the Quantizer only uses **diff**.
+* **Stage 2:** Since we have already pipelined the "**can_proceed**" value, we don't need to use it here and can instead use **i_ready** and **valid_r1** signals for computing this stage. In Stage 2, we compute **diff_f** and **pred_f** which are then assigned in combination to the **diff** and **pred** outputs. Note, the Quantizer only uses **diff**.
 
 ---
 
 ## Resource Utilization and Timing Results (VTR)
 
-The k6_frac_N10_mem32K_40nm board was used in VTR using a parameterized **WIDTH** of 64 (Q8.55 format)
+The k6_frac_N10_mem32K_40nm achitecture was used in VTR with a parameterized **WIDTH** of 32.
 
-# AREA
-* **Flip-Flops:** 332
-* **Logic Elements:** 450
-* **Lookup Tables:** 491
+# Area
+* **Flip-Flops:** 130
+* **Logic Elements:** 160
+* **Lookup Tables:** 181 (2-LUT: 16, 3-LUT: 13, 4-LUT: 78, 5-LUT: 37, 6-LUT: 37)
 
 ---
 
 # Timing
-* **Final Critical Path Delay:** 11.3038 ns
-* **Maximum Frequency:** 88.4656 MHz
+* **Final Critical Path Delay:** 6.05007 ns
+* **Maximum Frequency:** 165.287 MHz
 * **Final Hold WNS:** 0 ns
 * **Final Hold TNS:** 0 ns
