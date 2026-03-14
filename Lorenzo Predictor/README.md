@@ -83,6 +83,7 @@ TEST | Time=65000    | o_ready=0 | o_ready is low. Lorenzo working as expected
 TEST | Time=75000    | o_ready=0 | o_ready is low. Lorenzo working as expected
 TEST | Time=85000    | o_ready=0 | o_ready is low. Lorenzo working as expected
 TEST | Time=95000    | o_ready=0 | o_ready is low. Lorenzo working as expected
+```
 ---
 
 ## Resource Utilization and Timing Results (VTR)
