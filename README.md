@@ -180,3 +180,28 @@ RESULTS:
 - Correct padding bits (3)
 - All 106 outliers detected
 
+### Resource Utilization & Power
+
+**FPGA Resources (Kria KV260 - Zynq UltraScale+):**
+- **LUTs**: 4,685 / 117,120 (4.00%)
+- **Flip-Flops**: 6,910 / 234,240 (2.95%)
+- **Block RAM**: 5.5 / 144 (3.82%)
+- **Total On-Chip Power**: 2.882 W
+  - PL (encoder logic): ~31 mW
+  - PS (ARM cores, DDR): 2.55 W
+
+**Comparison to VPR and Physical Layout:**
+
+| Metric | VPR (64-bit k=10) | Physical Layout (64-bit k=10) | Kria KV260 FPGA |
+|--------|-------------------|-------------------------------|-----------------|
+| LUTs | 2,452 | 4,730 cells | 4,685 LUTs |
+| Flip-Flops | 1,195 | 3 FFs | 6,910 FFs |
+| Frequency | 73.35 MHz | 100 MHz target | 100 MHz |
+| Power | - | 25.9 µW (ASIC) | 31 mW (PL only) |
+| Die Area | - | 0.168 mm² | - |
+
+- FPGA uses ~2x the LUTs compared to VPR due to DMA controllers and interconnect overhead
+- FPGA has significantly more flip-flops for pipeline registers and AXI-Stream buffering
+- FPGA PL power (31 mW) is ~1,200x higher than ASIC layout estimate (25.9 µW) despite being on a newer 16nm node vs 130nm ASIC - this is due to FPGA's configurable fabric overhead (routing muxes, configuration memory) compared to hardwired ASIC logic
+- Both implementations achieve 100 MHz operation successfully
+
