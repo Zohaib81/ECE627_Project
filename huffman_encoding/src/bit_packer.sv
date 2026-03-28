@@ -28,7 +28,7 @@ module bit_packer (
 );
 
     // ---- Registered state ----
-    typedef enum logic [1:0] {S_RUN, S_PEND, S_DONE} state_t;
+    typedef enum logic [1:0] {S_RUN, S_PEND} state_t;
     state_t      state_r;
     logic [18:0] buf_r;
     logic [4:0]  cnt_r;
@@ -122,9 +122,9 @@ module bit_packer (
                         byte_valid_c = 1'b1;
                         byte_out_c   = flush_shl[7:0];   // static [7:0] select ✓
                         padding_c    = cnt_r[3:0];
+                        flush_done_c = 1'b1;             // fire with last byte so tlast aligns with tvalid
                         buf_n        = 19'b0;
                         cnt_n        = 5'b0;
-                        state_n      = S_DONE;
                     end else begin
                         flush_done_c = 1'b1;
                     end
@@ -134,11 +134,6 @@ module bit_packer (
             S_PEND: begin
                 byte_valid_c = 1'b1;
                 byte_out_c   = pend_r;
-                state_n      = S_RUN;
-            end
-
-            S_DONE: begin
-                flush_done_c = 1'b1;
                 state_n      = S_RUN;
             end
 

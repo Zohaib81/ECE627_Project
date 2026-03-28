@@ -1,0 +1,15 @@
+# compile verilog/system verilog design source files
+sv xil_defaultlib  \
+"../../../../../ece627-project/huffman_encoding/src/bit_packer.sv" \
+"../../../../../ece627-project/huffman_encoding/src/huffman_encoder.sv" \
+"../../../../../ece627-project/huffman_encoding/src/huffman_lut.sv" \
+"../../../../../ece627-project/Lorenzo Predictor/src/lorenzo_1d.sv" \
+"../../../../../ece627-project/top/src/sz_encoder_top.sv" \
+"../../../../../ece627-project/sz_quantization/src/sz_quantize.sv" \
+"../../../../../ece627-project/top/tb/tb_sz_encoder_top.sv" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

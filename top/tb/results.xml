@@ -1,0 +1,7 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1774218745" />
+    <testcase name="test_sz_file_roundtrip" classname="test_sz_file" file="/Users/mahdi/Documents/ece627-project/top/tb/test_sz_file.py" lineno="282" time="0.07580184936523438" sim_time_ns="6290.0" ratio_time="82979.50581249056" />
+    <testcase name="test_sz_file_c6h6" classname="test_sz_file" file="/Users/mahdi/Documents/ece627-project/top/tb/test_sz_file.py" lineno="462" time="0.09491300582885742" sim_time_ns="10300.0" ratio_time="108520.42783865117" />
+  </testsuite>
+</testsuites>

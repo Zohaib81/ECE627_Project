@@ -2,7 +2,7 @@
 
 module lorenzo_1d_tb();
     localparam CLK_PERIOD = 10;
-    localparam WIDTH = 32;
+    localparam WIDTH = 64;
     
     logic clk, rst, first, i_valid, i_ready, i_recon_valid, i_recon_ready;
     logic o_valid, o_ready, o_recon_valid, o_recon_ready;
@@ -31,11 +31,11 @@ module lorenzo_1d_tb();
         );
     
         logic [WIDTH-1:0] test_data [0:4] = '{
-        32'h05F0DC50,
-        32'h04B2D64C,
-        32'h047FB876,
-        32'h049D4933,
-        32'h03425527
+        64'h05F0DC50B5FF9B80,
+        64'h04B2D64C91EFAC00,
+        64'h047FB87696DF7100,
+        64'h049D49337DB16B00,
+        64'h034255273757E140
     };
     
     // Generate clock

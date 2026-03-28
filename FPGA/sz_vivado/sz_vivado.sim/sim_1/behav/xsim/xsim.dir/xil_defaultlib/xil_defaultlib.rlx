@@ -1,0 +1,12 @@
+0.7
+2020.2
+Nov  8 2024
+22:36:57
+D:/627_proj/ece627-project/Lorenzo Predictor/src/lorenzo_1d.sv,1774289463,systemVerilog,,D:/627_proj/ece627-project/top/src/sz_encoder_top.sv,,lorenzo_1d,,uvm,,,,,,
+D:/627_proj/ece627-project/huffman_encoding/src/bit_packer.sv,1774302341,systemVerilog,,D:/627_proj/ece627-project/huffman_encoding/src/huffman_encoder.sv,,bit_packer,,uvm,,,,,,
+D:/627_proj/ece627-project/huffman_encoding/src/huffman_encoder.sv,1774289482,systemVerilog,,D:/627_proj/ece627-project/huffman_encoding/src/huffman_lut.sv,,huffman_encoder,,uvm,,,,,,
+D:/627_proj/ece627-project/huffman_encoding/src/huffman_lut.sv,1774289482,systemVerilog,,D:/627_proj/ece627-project/Lorenzo Predictor/src/lorenzo_1d.sv,,huffman_lut,,uvm,,,,,,
+D:/627_proj/ece627-project/sz_quantization/src/sz_quantize.sv,1774289481,systemVerilog,,D:/627_proj/ece627-project/top/tb/tb_sz_encoder_top.sv,,sz_quantize,,uvm,,,,,,
+D:/627_proj/ece627-project/top/src/sz_encoder_top.sv,1774305995,systemVerilog,,D:/627_proj/ece627-project/sz_quantization/src/sz_quantize.sv,,sz_encoder_top,,uvm,,,,,,
+D:/627_proj/ece627-project/top/tb/tb_sz_encoder_top.sv,1774291616,systemVerilog,,,,tb_sz_encoder_top,,uvm,,,,,,
+D:/627_proj/sz_vivado/sz_vivado.sim/sim_1/behav/xsim/glbl.v,1724786425,verilog,,,,glbl,,uvm,,,,,,

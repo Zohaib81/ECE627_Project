@@ -26,7 +26,9 @@
 
 `timescale 1ns/1ps
 
-module huffman_encoder (
+module huffman_encoder #(
+    parameter WIDTH = 64  // Data width for outlier values
+) (
     input  logic        clk,
     input  logic        rst_n,
 
@@ -36,11 +38,11 @@ module huffman_encoder (
     output logic        code_ready,       // can accept new code this cycle
 
     // Outlier side-channel (AXI-stream: transfer when outlier_valid & outlier_ready)
-    input  logic [63:0] outlier_data_in,  // float64 value for current outlier
-    output logic        outlier_valid,    // outlier waiting to be accepted
-    output logic [31:0] outlier_idx,      // sample index of the outlier
-    output logic [63:0] outlier_value,    // original float64 value of the outlier
-    input  logic        outlier_ready,    // downstream can accept outlier this cycle
+    input  logic [WIDTH-1:0] outlier_data_in,  // original value for current outlier
+    output logic             outlier_valid,    // outlier waiting to be accepted
+    output logic [31:0]      outlier_idx,      // sample index of the outlier
+    output logic [WIDTH-1:0] outlier_value,    // original value of the outlier
+    input  logic             outlier_ready,    // downstream can accept outlier this cycle
 
     // Byte stream output (AXI-stream: transfer when byte_valid & byte_ready)
     output logic        byte_valid,
@@ -133,7 +135,7 @@ module huffman_encoder (
             sample_idx    <= 32'b0;
             outlier_valid <= 1'b0;
             outlier_idx   <= 32'b0;
-            outlier_value <= 64'b0;
+            outlier_value <= '0;
         end else begin
             // Stage 0 → Stage 1: register LUT inputs with hold-until-consumed logic.
             // - If bit_packer consumed this cycle (bp_in_valid=1): load next if available.
@@ -164,7 +166,7 @@ module huffman_encoder (
                 // Downstream accepted — clear (no new outlier firing this cycle).
                 outlier_valid <= 1'b0;
                 outlier_idx   <= 32'b0;
-                outlier_value <= 64'b0;
+                outlier_value <= '0;
             end
             // else: hold outlier_valid/idx/value stable.
         end

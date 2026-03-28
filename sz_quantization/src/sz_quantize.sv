@@ -7,21 +7,24 @@ module sz_quantize #(
     input  wire                         clk,
     input  wire                         rst_n,
 
-    // Input channel: prediction error
+    // Input channel: prediction error + pass-through data
     input  wire signed [WIDTH-1:0]      diff,
+    input  wire signed [WIDTH-1:0]      pred_in,      // Pass-through: prediction used
+    input  wire signed [WIDTH-1:0]      data_in,      // Pass-through: original data
     input  wire                         diff_valid,
     output wire                         diff_ready,
 
     // Output channel 1: quantization code + outlier flag
-    // Output to EMon
     output wire        [CODE_BITS-1:0]  code_bullet,
     output wire                         is_quantizable,
     output wire                         code_valid,
     input  wire                         code_ready,
 
-    // Output channel 2: dequantized diff (for feedback)
-    // Output Johaib
+    // Output channel 2: dequantized diff (for feedback) + pass-through data
     output wire signed [WIDTH-1:0]      quant_diff,
+    output wire signed [WIDTH-1:0]      pred_out,     // Pass-through: prediction used
+    output wire signed [WIDTH-1:0]      data_out,     // Pass-through: original data
+    output wire                         is_quantizable_fb, // is_quantizable for feedback path
     output wire                         quant_valid,
     input  wire                         quant_ready
 );
@@ -33,6 +36,8 @@ module sz_quantize #(
 
     // Input register stage
     reg signed [WIDTH-1:0] diff_r;
+    reg signed [WIDTH-1:0] pred_r;
+    reg signed [WIDTH-1:0] data_r;
     reg                    diff_valid_r;
 
     wire input_accept = diff_valid && diff_ready;
@@ -43,6 +48,8 @@ module sz_quantize #(
     always @(posedge clk) begin
         if (!rst_n) begin
             diff_r       <= '0;
+            pred_r       <= '0;
+            data_r       <= '0;
             diff_valid_r <= 1'b0;
         end else begin
             if (output_accept) begin
@@ -50,6 +57,8 @@ module sz_quantize #(
             end
             if (input_accept) begin
                 diff_r       <= diff;
+                pred_r       <= pred_in;
+                data_r       <= data_in;
                 diff_valid_r <= 1'b1;
             end
         end
@@ -62,8 +71,8 @@ module sz_quantize #(
     assign code_circle = (abs_diff >> SHIFT) + 1;
 
     // Algorithm 1, Line 5: capacity check
-    wire is_quantizable_comb;
-    assign is_quantizable_comb = (code_circle < CAPACITY);
+    wire capacity_ok;
+    assign capacity_ok = (code_circle < CAPACITY);
 
     // Algorithm 1, Line 6: apply sign
     wire signed [WIDTH-1:0] signed_code;
@@ -87,6 +96,22 @@ module sz_quantize #(
     wire signed [WIDTH-1:0] quant_diff_comb;
     assign quant_diff_comb = doubled <<< SHIFT;
 
+    // Overbound check: |quant_diff - diff| <= precision
+    // This ensures the reconstruction error is within tolerance
+    // precision = 2^SHIFT, so check: |quant_diff_comb - diff_r| <= (1 << SHIFT)
+    wire signed [WIDTH-1:0] recon_error;
+    wire signed [WIDTH-1:0] abs_recon_error;
+    wire signed [WIDTH-1:0] precision_val;
+    assign recon_error = quant_diff_comb - diff_r;
+    assign abs_recon_error = recon_error[WIDTH-1] ? -recon_error : recon_error;
+    assign precision_val = (1 << SHIFT);
+    wire overbound_ok;
+    assign overbound_ok = (abs_recon_error <= precision_val);
+
+    // Final quantizable check: capacity OK AND overbound OK
+    wire is_quantizable_comb;
+    assign is_quantizable_comb = capacity_ok && overbound_ok;
+
     // Output valid registers
     reg code_valid_r;
     reg quant_valid_r;
@@ -95,6 +120,9 @@ module sz_quantize #(
     reg [CODE_BITS-1:0]     code_bullet_r;
     reg                     is_quantizable_r;
     reg signed [WIDTH-1:0]  quant_diff_r;
+    reg signed [WIDTH-1:0]  pred_out_r;
+    reg signed [WIDTH-1:0]  data_out_r;
+    reg                     is_quantizable_fb_r;
 
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -103,6 +131,9 @@ module sz_quantize #(
             code_bullet_r    <= '0;
             is_quantizable_r <= 1'b0;
             quant_diff_r     <= '0;
+            pred_out_r       <= '0;
+            data_out_r       <= '0;
+            is_quantizable_fb_r <= 1'b0;
         end else begin
             // Code output channel
             if (code_ready) begin
@@ -121,6 +152,9 @@ module sz_quantize #(
             if (diff_valid_r && output_accept) begin
                 quant_valid_r <= 1'b1;
                 quant_diff_r  <= quant_diff_comb;
+                pred_out_r    <= pred_r;
+                data_out_r    <= data_r;
+                is_quantizable_fb_r <= is_quantizable_comb;
             end
         end
     end
@@ -130,6 +164,9 @@ module sz_quantize #(
     assign code_valid     = code_valid_r;
 
     assign quant_diff  = quant_diff_r;
+    assign pred_out    = pred_out_r;
+    assign data_out    = data_out_r;
+    assign is_quantizable_fb = is_quantizable_fb_r;
     assign quant_valid = quant_valid_r;
 
     // Waveform dumping for simulation

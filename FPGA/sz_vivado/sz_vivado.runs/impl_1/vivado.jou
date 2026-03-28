@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Mon Mar 23 18:58:16 2026
+# Process ID         : 32460
+# Current directory  : D:/627_proj/sz_vivado/sz_vivado.runs/impl_1
+# Command line       : vivado.exe -log sz_encoder_top.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source sz_encoder_top.tcl -notrace
+# Log file           : D:/627_proj/sz_vivado/sz_vivado.runs/impl_1/sz_encoder_top.vdi
+# Journal file       : D:/627_proj/sz_vivado/sz_vivado.runs/impl_1\vivado.jou
+# Running On         : RP-LT05
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26200
+# Processor Detail   : Intel(R) Core(TM) Ultra 7 165H
+# CPU Frequency      : 3072 MHz
+# CPU Physical cores : 16
+# CPU Logical cores  : 22
+# Host memory        : 16597 MB
+# Swap memory        : 20442 MB
+# Total Virtual      : 37039 MB
+# Available Virtual  : 4278 MB
+#-----------------------------------------------------------
+source sz_encoder_top.tcl -notrace

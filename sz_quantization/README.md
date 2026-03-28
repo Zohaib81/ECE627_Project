@@ -1,5 +1,3 @@
-Author: Mahdi Hassen
-
 # SZ Quantization Module
 
 A hardware implementation of the quantization stage from the SZ lossy compression algorithm, designed for fixed-point data compression in time-series scientific computing applications.

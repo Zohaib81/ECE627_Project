@@ -1,0 +1,45 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"1.23676",
+   "Default View_TopLeft":"10,171",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
+#  -string -flagsOSRD
+preplace inst zynq_ultra_ps_e_0 -pg 1 -lvl 5 -x 1740 -y 150 -defaultsOSRD
+preplace inst axi_dma_input -pg 1 -lvl 2 -x 530 -y 110 -defaultsOSRD
+preplace inst axi_dma_byte -pg 1 -lvl 7 -x 2560 -y 410 -defaultsOSRD
+preplace inst axi_dma_outlier -pg 1 -lvl 4 -x 1200 -y 190 -defaultsOSRD
+preplace inst axi_gpio_flush -pg 1 -lvl 7 -x 2560 -y 200 -defaultsOSRD
+preplace inst sz_encoder_0 -pg 1 -lvl 3 -x 850 -y 340 -defaultsOSRD
+preplace inst flush_status_concat -pg 1 -lvl 4 -x 1200 -y 390 -defaultsOSRD
+preplace inst axi_smc_lite -pg 1 -lvl 6 -x 2230 -y 150 -defaultsOSRD
+preplace inst rst_pl_clk0 -pg 1 -lvl 1 -x 190 -y 410 -defaultsOSRD
+preplace inst axi_smc_hp1 -pg 1 -lvl 4 -x 1200 -y 540 -defaultsOSRD
+preplace netloc axi_gpio_flush_gpio_io_o 1 2 6 730 70 NJ 70 1430J 300 NJ 300 NJ 300 2730
+preplace netloc sz_encoder_0_flush_done 1 3 1 980 350n
+preplace netloc sz_encoder_0_padding_bits 1 3 1 970 370n
+preplace netloc flush_status_concat_dout 1 4 4 NJ 390 NJ 390 2360J 510 2740
+preplace netloc zynq_ultra_ps_e_0_pl_clk0 1 0 7 20 510 360 330 710 430 1010 90 1420 280 2040 240 2380
+preplace netloc zynq_ultra_ps_e_0_pl_resetn0 1 0 6 10 520 NJ 520 720J 460 NJ 460 NJ 460 2030
+preplace netloc rst_pl_clk0_peripheral_aresetn 1 1 6 370 250 720 250 1030 310 NJ 310 NJ 310 2390
+preplace netloc rst_pl_clk0_interconnect_aresetn 1 1 5 NJ 430 690J 440 990 620 NJ 620 2050
+preplace netloc axi_dma_input_M_AXIS_MM2S 1 2 1 700 100n
+preplace netloc sz_encoder_0_m_axis_byte 1 3 4 1020 320 NJ 320 NJ 320 2370J
+preplace netloc sz_encoder_0_m_axis_outlier 1 3 1 970 170n
+preplace netloc axi_dma_input_M_AXI_MM2S 1 2 3 N 80 NJ 80 NJ
+preplace netloc axi_dma_byte_M_AXI_S2MM 1 3 5 1040 290 NJ 290 NJ 290 NJ 290 2720
+preplace netloc axi_smc_hp1_M00_AXI 1 4 1 1440 100n
+preplace netloc axi_dma_outlier_M_AXI_S2MM 1 4 1 1450 120n
+preplace netloc zynq_ultra_ps_e_0_M_AXI_HPM0_FPD 1 5 1 N 130
+preplace netloc axi_smc_lite_M00_AXI 1 1 6 370 10 NJ 10 NJ 10 NJ 10 NJ 10 2360
+preplace netloc axi_smc_lite_M01_AXI 1 6 1 2400 140n
+preplace netloc axi_smc_lite_M02_AXI 1 3 4 1040 20 NJ 20 NJ 20 2390
+preplace netloc axi_smc_lite_M03_AXI 1 6 1 N 180
+levelinfo -pg 1 -10 190 530 850 1200 1740 2230 2560 2760
+pagesize -pg 1 -db -bbox -sgen -10 0 2840 1250
+"
+}
+{
+   "da_axi4_cnt":"7",
+   "da_zynq_ultra_ps_e_cnt":"5"
+}

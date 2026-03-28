@@ -1,93 +1,182 @@
-# ece627-project
+# ECE627 Project - SZ Compression Hardware Accelerator
 
+## Hardware Architecture Overview
+**Location:** `top/src/sz_encoder_top.sv`
 
+### Top Module: sz_encoder_top
 
-## Getting started
+The `sz_encoder_top` module implements a complete SZ lossy compression encoder pipeline with three stages:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Pipeline Stages:**
+1. **Lorenzo Predictor** - Computes differences between consecutive samples
+2. **Quantizer** - Maps differences to fixed-point quantization codes
+3. **Huffman Encoder** - Variable-length encodes quantized values to compressed byte stream
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Module Parameters:**
+- `WIDTH = 64` - Data width in bits (64-bit fixed-point)
+- `FRAC_BITS = 55` - Fractional bits for fixed-point representation
+- `K = 6` or `K = 10` - Quantization precision (2^-K fractional resolution)
+- `RADIUS = 512` - Quantization radius for error control
 
-## Add your files
+### Signal Interface
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+#### Input Signals
+- **`s_axis_tdata[127:0]`** - Input data stream (AXI-Stream)
+  - `[63:0]` = 64-bit fixed-point data sample
+  - `[64]` = First sample flag (resets predictor state)
+- **`s_axis_tvalid/tready`** - AXI-Stream handshake signals
+
+#### Output Signals
+- **`m_axis_byte_tdata[7:0]`** - Compressed byte stream output
+- **`m_axis_outlier_tdata[127:0]`** - Outlier stream (uncompressible samples)
+  - `[63:0]` = Original outlier value
+  - `[95:64]` = Sample index
+
+#### Control Signals (GPIO)
+- **`flush` (input)** - Triggers pipeline flush to finalize compression
+- **`flush_done` (output)** - Indicates flush operation completed
+- **`padding_bits[3:0]` (output)` - Number of padding bits in final byte
+
+### GPIO Usage
+
+The GPIO interface provides control signals between PS (Processing System) and PL (Programmable Logic):
+
+**Why GPIO?**
+- **Flush Control**: Ensures all buffered data is written out and byte stream is properly terminated with padding
+- **Status Feedback**: Informs software when compression is complete and reports padding bits
+
+**Software Implementation:**
+```c
+// GPIO Channel 1 (Output): bit[0] = flush
+XGpio_DiscreteWrite(&gpio_flush, 1, 0x01);     // Assert flush
+
+// GPIO Channel 2 (Input): bit[0] = flush_done, bits[4:1] = padding_bits
+gpio_val = XGpio_DiscreteRead(&gpio_flush, 2);
+padding_bits = (gpio_val >> 1) & 0x0F;
+```
+
+## Verification and Testing
+**Location:** `top/tb/`
+
+The SZ encoder is verified using both SystemVerilog and Python-based cocotb testbenches.
+
+### Testing Approach
+
+We compare hardware (HW) output against a software (SW) reference model:
+- **SystemVerilog Testbench** (`tb_sz_encoder_top.sv`) - Traditional waveform-based debugging
+- **Cocotb Testbenches** (Python) - Algorithmic verification with embedded SW reference model
+
+The key advantage of cocotb is that it allows us to run the SW reference model directly within the testbench, enabling automatic byte-by-byte comparison against the hardware output.
+
+### Test Dataset
+
+**C6H6 (Benzene molecule trajectory)**
+- 9,357 samples → 10,863 compressed bytes
+- Compression ratio: ~13.8:1
+- 106 outliers detected
+
+## VPR Layout Analysis
+**Location:** `VTR_Layout/`
+
+VPR (Versatile Place and Route) implementations for different configurations:
+
+| Configuration | Data Width | K (precision) | Nets | CLBs | LUTs | FFs | Grid | Critical Path | Fmax |
+|--------------|------------|---------------|------|------|------|-----|------|---------------|------|
+| **32b_k6** | 32-bit | k=6 (2^-6) | 1,082 | 264 | 1,741 | 646 | 21x21 | 7.91 ns | 126.38 MHz |
+| **32_k10** | 32-bit | k=10 (2^-10) | 1,102 | 265 | 1,777 | 650 | 21x21 | 7.90 ns | 126.51 MHz |
+| **64_k6** | 64-bit | k=6 (2^-6) | 1,355 | 289 | 2,400 | 1,191 | 22x22 | 13.25 ns | 75.46 MHz |
+| **64b_k10** | 64-bit | k=10 (2^-10) | 1,391 | 298 | 2,452 | 1,195 | 22x22 | 13.63 ns | 73.35 MHz |
+
+**Key Findings:**
+- 64-bit designs require ~40% more LUTs and ~85% more flip-flops
+- 32-bit achieves 126 MHz vs 73-75 MHz for 64-bit
+- k=10 provides marginally better resource efficiency than k=6
+
+## Physical Layout
+**Location:** `VTR_Layout/`
+**Technology:** SkyWater 130nm PDK via OpenLane flow
+
+Two physical layouts were generated to demonstrate ASIC implementation characteristics:
+
+### Configuration 1: 32-bit with k=6
+![32-bit k=6 Layout](VTR_Layout/sz_w32_k6_layout.png)
+
+- **Die Area**: 0.103 mm²
+- **Total Cells**: 11,911
+- **Critical Path**: 8.06 ns (100 MHz target)
+- **Power**: 15.5 µW
+
+### Configuration 2: 64-bit with k=10
+![64-bit k=10 Layout](VTR_Layout/sz_w64_layout.png)
+
+- **Die Area**: 0.168 mm²
+- **Total Cells**: 19,381
+- **Critical Path**: 8.51 ns (100 MHz target)
+- **Power**: 25.9 µW
+
+### Comparison
+
+| Metric | 32-bit k=6 | 64-bit k=10 | Increase |
+|--------|-----------|-------------|----------|
+| Die Area | 0.103 mm² | 0.168 mm² | +63% |
+| Total Cells | 11,911 | 19,381 | +63% |
+| Power | 15.5 µW | 25.9 µW | +67% |
+
+The 64-bit design scales proportionally with increased data width, maintaining similar core utilization (~41%) and achieving the 100 MHz timing target.
+
+## FPGA Implementation
+**Location:** `FPGA/sz_platform/`
+
+### Kria KV260 Platform
+
+Hardware-accelerated SZ compression tested on AMD Xilinx Kria KV260 board.
+
+**Test Configuration:**
+- 9,357 samples (64-bit fixed-point)
+- Compression ratio: ~13.8:1 (74,856 → 10,863 bytes)
+- 3 AXI DMA channels (input, byte output, outlier output)
+- GPIO flush control for pipeline finalization
+
+**Console Output:**
 
 ```
-cd existing_repo
-git remote add origin https://git.uwaterloo.ca/627-proj/ece627-project.git
-git branch -M main
-git push -uf origin main
+========================================
+SZ Compression — Full Dataset Test
+  Samples       : 9357
+  Input buf     : 149712 bytes
+  Golden bytes  : 10863
+========================================
+  DMA input init OK
+  DMA byte init OK
+  DMA outlier init OK
+  GPIO init OK
+  Packing 9357 samples...
+  All input sent: 149712 bytes in 10 chunks.
+  Flush asserted.
+  Flush done! Padding bits: 3
+
+========================================
+RESULTS:
+  Bytes received  : 10863
+  Expected (golden): 10863
+  Padding bits    : 3 (expected 3)
+  Outlier beats   : 107 (includes terminator)
+========================================
+  Golden comparison (10863 bytes checked):
+    PASS: 10863
+    FAIL: 0
+
+  >> ALL 10863 BYTES MATCH GOLDEN — TEST PASSED <<
+
+  First 32 output bytes:
+    [  0]: df da e0 79 5d 69 6b 3a
+    [  8]: d0 bc 1f 47 93 33 92 dd
+    [ 16]: 89 0d 59 71 ac b0 57 22
+    [ 24]: b4 3f ec de db 61 2a a9
+========================================
 ```
 
-## Integrate with your tools
+- All 10,863 bytes match golden reference
+- Correct padding bits (3)
+- All 106 outliers detected
 
-* [Set up project integrations](https://git.uwaterloo.ca/627-proj/ece627-project/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

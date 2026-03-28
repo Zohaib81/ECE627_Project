@@ -1,0 +1,17 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/huffman_encoding/src/bit_packer.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module bit_packer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/huffman_encoding/src/huffman_encoder.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module huffman_encoder
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/huffman_encoding/src/huffman_lut.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module huffman_lut
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/Lorenzo Predictor/src/lorenzo_1d.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module lorenzo_1d
+WARNING: [VRFC 10-3380] identifier 'o_valid_r' is used before its declaration [D:/627_proj/ece627-project/Lorenzo Predictor/src/lorenzo_1d.sv:131]
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/top/src/sz_encoder_top.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module sz_encoder_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/sz_quantization/src/sz_quantize.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module sz_quantize
+WARNING: [VRFC 10-3380] identifier 'CODE_BITS' is used before its declaration [D:/627_proj/ece627-project/sz_quantization/src/sz_quantize.sv:18]
+WARNING: [VRFC 10-3380] identifier 'code_valid_r' is used before its declaration [D:/627_proj/ece627-project/sz_quantization/src/sz_quantize.sv:44]
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/627_proj/ece627-project/top/tb/tb_sz_encoder_top.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_sz_encoder_top

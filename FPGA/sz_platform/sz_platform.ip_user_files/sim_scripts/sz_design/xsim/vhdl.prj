@@ -1,0 +1,11 @@
+vhdl xil_defaultlib  \
+"../../../bd/sz_design/ip/sz_design_axi_dma_input_0_1/sim/sz_design_axi_dma_input_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_axi_dma_byte_0_1/sim/sz_design_axi_dma_byte_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_axi_dma_outlier_0_1/sim/sz_design_axi_dma_outlier_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_axi_gpio_flush_0_1/sim/sz_design_axi_gpio_flush_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_axi_smc_lite_0/bd_0/ip/ip_1/sim/bd_6d87_psr_aclk_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_rst_pl_clk0_0_1/sim/sz_design_rst_pl_clk0_0.vhd" \
+"../../../bd/sz_design/ip/sz_design_axi_smc_hp1_0/bd_0/ip/ip_1/sim/bd_0216_psr_aclk_0.vhd" \
+
+# Do not sort compile order
+nosort

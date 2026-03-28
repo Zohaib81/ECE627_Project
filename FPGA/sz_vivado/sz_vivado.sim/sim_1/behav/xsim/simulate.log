@@ -1,0 +1,59 @@
+Time resolution is 1 ps
+============================================================
+SZ Encoder Top — Full Dataset Test
+  Samples  : 9357
+  WIDTH    : 64
+  FRAC_BITS: 55
+  K        : 6
+  RADIUS   : 512
+============================================================
+  Fed sample 0 / 9357 ...
+  Fed sample 1000 / 9357 ...
+  Fed sample 2000 / 9357 ...
+  Fed sample 3000 / 9357 ...
+  Fed sample 4000 / 9357 ...
+  Fed sample 5000 / 9357 ...
+  Fed sample 6000 / 9357 ...
+  Fed sample 7000 / 9357 ...
+  Fed sample 8000 / 9357 ...
+  Fed sample 9000 / 9357 ...
+  All 9357 samples fed.
+  Byte output written to tb_byte_output.txt
+
+============================================================
+RESULTS:
+  Bytes emitted   : 10863
+  Outliers emitted: 107
+  Padding bits    : 3
+============================================================
+
+  Golden comparison: 10863 golden bytes checked
+    PASS: 10863
+    FAIL: 0
+  >> ALL 10863 BYTES MATCH GOLDEN <<
+
+  Padding bits: 3 (expected 3)
+  >> PADDING CORRECT <<
+
+  First outliers (up to 10):
+    outlier[0]: idx=110 value=0x0cef6b2819458380
+    outlier[1]: idx=120 value=0x10130d4f47bc4c00
+    outlier[2]: idx=206 value=0x0b6657d766471d00
+    outlier[3]: idx=524 value=0x9c00000000000000
+    outlier[4]: idx=527 value=0x083699f405b95700
+    outlier[5]: idx=701 value=0x9c00000000000000
+    outlier[6]: idx=725 value=0x04380135e987a180
+    outlier[7]: idx=997 value=0x0d842b4e41192180
+    outlier[8]: idx=999 value=0x09fcf58e7747ba00
+    outlier[9]: idx=1045 value=0x0b4f502768562480
+
+  First 32 output bytes:
+    [   0]: df da e0 79 5d 69 6b 3a 
+    [   8]: d0 bc 1f 47 93 33 92 dd 
+    [  16]: 89 0d 59 71 ac b0 57 22 
+    [  24]: b4 3f ec de db 61 2a a9 
+
+============================================================
+  Compression ratio: 14.5% of raw (10863 bytes / 74856 raw bytes)
+============================================================
+$finish called at time : 374815 ns : File "D:/627_proj/ece627-project/top/tb/tb_sz_encoder_top.sv" Line 312

@@ -1,0 +1,4 @@
+domain_path: D:\627_proj\sz_platform\sz_platform.sw\sz_design_wrapper\export\sz_design_wrapper\sw\standalone_psu_cortexa53_0
+app_src_dir: D:\xilinx2024_2\Vitis\2024.2\data\embeddedsw\lib\sw_apps\hello_world
+template: hello_world
+lang: c
