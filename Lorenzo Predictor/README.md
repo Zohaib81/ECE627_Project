@@ -86,19 +86,36 @@ TEST | Time=95000    | o_ready=0 | o_ready is low. Lorenzo working as expected
 ```
 ---
 
-## Resource Utilization and Timing Results (VTR)
+## Resource Utilization and Timing Results 
 
-The k6_frac_N10_mem32K_40nm achitecture was used in VTR with a parameterized **WIDTH** of 32.
+### AMD Vivado
+The AMD Kria Kv260 architecture is used with a parameterized **WIDTH** of 64. Under the constraint of 2.5ns (400 MHz) and using -mode out_of_context for Synthesis, the following performance and area were achieved.
+
+# Area
+* **Flip-Flops:** 727
+* **Lookup Tables:** 216
+* **BRAM:** 0
+* **URAM:** 0
+
+# Timing
+* **Final Critical Path Delay:** 2.118 ns
+* **Maximum Frequency:** 472 MHz
+* **Worst Negative Slack (WNS):** 0.382 ns
+* **Total Negative Slack (TNS):** 0 ns
+
+### VTR
+
+The k6_frac_N10_mem32K_40nm achitecture was used in VTR with a parameterized **WIDTH** of 64. The following performance and area were achieved.
 
 # Area
 * **Flip-Flops:** 130
-* **Logic Elements:** 160
-* **Lookup Tables:** 181 (2-LUT: 16, 3-LUT: 13, 4-LUT: 78, 5-LUT: 37, 6-LUT: 37)
+* **Logic Elements:** 487
+* **Lookup Tables:** 530 (0-LUT: 1, 1-LUT: 2, 2-LUT: 47, 3-LUT: 21, 4-LUT: 300, 5-LUT: 19, 6-LUT: 140)
 
 ---
 
 # Timing
-* **Final Critical Path Delay:** 6.05007 ns
-* **Maximum Frequency:** 165.287 MHz
+* **Final Critical Path Delay:** 7.437 ns
+* **Maximum Frequency:** 134.469 MHz
 * **Final Hold WNS:** 0 ns
 * **Final Hold TNS:** 0 ns
